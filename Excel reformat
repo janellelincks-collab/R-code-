@@ -1,0 +1,52 @@
+Organizing data from excel with empty cells from long to wide then getting abundance, plot richness and shannon diversity index
+
+library(tidyverse)
+
+# Assuming your raw data is called 'raw_data'
+library(tidyverse)
+
+# 1. Load your raw Excel data
+# Assuming your columns are named 'Site_ID' and 'Species'
+raw_data <- library(tidyverse)
+
+# 1. Load your raw Excel data
+# Assuming your columns are named 'Site_ID' and 'Species'
+raw_data <- Heil_Spokes_Data
+
+library(tidyverse)
+library(vegan)
+
+# 1. Aggregate and Pivot
+community_matrix <- raw_data %>%
+  # Filter out any rows where Site_ID or Species might be missing (NA)
+  filter(!is.na(VisitCode), !is.na(SpeciesCode)) %>%
+  group_by(VisitCode, SpeciesCode) %>%
+  summarise(Abundance = n(), .groups = 'drop') %>%
+  pivot_wider(names_from = SpeciesCode, values_from = Abundance, values_fill = 0) %>%
+  # 2. This function converts a column to row names and handles the "tibble" issue
+  column_to_rownames(var = "VisitCode") 
+
+# 3. Final Check
+# Ensure all columns are numeric (vegan will fail if there's text left)
+str(community_matrix)
+
+# 4. Calculate your metrics
+richness <- specnumber(community_matrix)
+shannon <- diversity(community_matrix)
+
+richness
+shannon
+
+
+
+
+
+
+
+
+
+
+
+
+
+```
